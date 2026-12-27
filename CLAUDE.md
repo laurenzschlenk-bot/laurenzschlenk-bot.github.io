@@ -12,7 +12,7 @@
 
 - `index.html` Startseite mit Links auf die Apps. `dart-zaehler/` ist ein eigenes Repo mit eigener Pages-Seite, nicht Teil von diesem.
 - `giessplan/` Gießplan, wird hier gepflegt: alles in `index.html`, die 3D-Ansicht nutzt das mitgelieferte `three/`.
-- `karten/` Taschenkartei, wird aus einem anderen Repo gebaut. **Nie von Hand ändern:** Der Build ersetzt `index.html`, `css/`, `js/` und `data/` vollständig. Änderungen im Quell-Repo machen und neu bauen. `sw.js`, `icon.png` und `fonts/` fasst der Build nicht an, sie liegen nur hier.
+- `karten/` Taschenkartei, wird aus einem anderen Repo gebaut. **Nie von Hand ändern:** Der Build ersetzt `index.html`, `css/`, `js/` und `data/` vollständig. Änderungen im Quell-Repo machen und neu bauen. In `sw.js` trägt er nur `css/` und `js/` in `FILES` ein. Der Rest von `sw.js`, `icon.png` und `fonts/` liegt nur hier.
 - `gemeinsam/wolke.js` Speicher für beide Apps. Eine Änderung hier betrifft immer beide.
 - `firestore.rules` Zugriffsregeln der Datenbank.
 - `tests/`, `.github/workflows/tests.yml` Prüfungen, kein Deploy.

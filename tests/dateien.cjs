@@ -27,6 +27,12 @@ for (const sw of workers) {
   }
 }
 
+// Die Taschenkartei muss nach dem ersten Besuch ohne Netz starten: Programm und Stile gehören in FILES
+{
+  const files = new Set(vm.runInNewContext(/const FILES = (\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT, 'karten/sw.js'), 'utf8'))[1]));
+  for (const p of all.map(rel).filter(p => /^karten\/(css|js)\//.test(p))) if (!files.has(p.slice(7))) errors.push(`karten/sw.js: ${p.slice(7)} fehlt in FILES`);
+}
+
 // ---------- Syntax ----------
 // Module werden als .mjs geprüft, sonst hält Node sie je nach Version für klassische Skripte.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seiten-'));

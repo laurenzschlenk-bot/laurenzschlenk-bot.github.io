@@ -51,6 +51,27 @@ async function check(browser, base, page) {
   return errors;
 }
 
+// Ein Besuch mit Netz, dann ohne Netz neu laden. Der Schlüssel ist erfunden, die Datenbank wird im Browser nachgestellt.
+async function offline(browser, base, url) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'de-DE' }), errors = [];
+  try {
+    await context.addInitScript(() => {
+      const real = globalThis.fetch;
+      globalThis.fetch = (u, o) => String(u.url || u).startsWith(location.origin) ? real(u, o) : navigator.onLine ? Promise.resolve(new Response(String(u).includes(':runQuery') ? '[]' : '{}', { status: String(u).includes('/f/') ? 404 : 200 })) : Promise.reject(new TypeError('ohne Netz'));
+    });
+    const tab = await context.newPage(); tab.setDefaultTimeout(8000);
+    await tab.goto(`${base}${url}#k=${'a'.repeat(30)}`, { waitUntil: 'load' });
+    await tab.evaluate(async () => { await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 50)); });
+    await context.setOffline(true);
+    tab.on('pageerror', e => errors.push('Seitenfehler: ' + (e.stack || e)));
+    tab.on('requestfailed', r => { if (r.url().startsWith(base)) errors.push('Ohne Netz nicht da: ' + new URL(r.url()).pathname); });
+    await tab.reload({ waitUntil: 'load' }); await tab.waitForTimeout(1500);
+    const text = await tab.evaluate(() => document.body.innerText);
+    if (/startet gerade nicht/.test(text) || text.length < 80) errors.push('Startet nicht: ' + text.slice(0, 120));
+  } catch (e) { errors.push(String(e.message || e)); } finally { await context.close(); }
+  return errors;
+}
+
 (async () => {
   await new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', ok); });
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -60,6 +81,12 @@ async function check(browser, base, page) {
     for (const page of PAGES) {
       const errors = await check(browser, base, page);
       console.log((errors.length ? 'FEHLER  ' : 'ok  ') + page.url);
+      for (const e of errors) console.error('    ' + e);
+      bad += errors.length;
+    }
+    for (const url of ['/giessplan/', '/karten/']) {
+      const errors = await offline(browser, base, url);
+      console.log((errors.length ? 'FEHLER  ' : 'ok  ') + url + ' ohne Netz');
       for (const e of errors) console.error('    ' + e);
       bad += errors.length;
     }
