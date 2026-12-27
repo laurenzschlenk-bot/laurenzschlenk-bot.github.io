@@ -3,7 +3,7 @@ import * as store from '../store.js';
 import * as catalog from '../catalog.js';
 import * as value from '../value.js';
 import { go } from '../app.js';
-import { esc, eur, icon, names, setInfo, LANGS, langName, langChip, tag, priceTag, kurs, psaTag, delta, pocket, row, field, segmented, empty, sheet, confirm, plural, parseMoney, today, isHidden, query, setQuery, raender } from '../ui.js';
+import { esc, eur, icon, names, setInfo, LANGS, langName, langChip, tag, priceTag, psaTag, delta, pocket, row, field, segmented, empty, sheet, confirm, plural, parseMoney, today, isHidden, query, setQuery, raender } from '../ui.js';
 import { placeOf, putInto, say, hush } from './album.js';
 import { KINDS as ARTEN, kindsOf, kindName, band, emblem } from '../kinds.js';
 import { setOrder } from './detail.js';
@@ -180,24 +180,24 @@ const check = '<span class="ab-tick" aria-hidden="true">' + icon('check') + '</s
 const button = (h, c) => h.replace(/^<(?:a|div)( class="[^"]*")(?: href="[^"]*")?/, `<button type="button" role="checkbox" aria-checked="${chosen.has(c.id)}"$1`).replace(/<\/(?:a|div)>$/, '</button>');
 const stateOf = c => esc(c.grade ? `${c.grade.by} ${c.grade.note}`.trim() : c.cond);
 /** Spalten am PC: Veränderung und Gewinn nur, wenn es dafür Daten gibt */
-const columns = () => [['cond', 'Zustand'], ...(span ? [['d30', `${span} Tage`]] : []), ...(S().copies.some(c => c.buy != null) ? [['gain', 'Gewinn']] : []), ['value', 'Wert']];
+const columns = () => [['cond', 'Zustand'], ...(span && sort === 'd30' ? [['d30', `${span} Tage`]] : []), ...(S().copies.some(c => c.buy != null) ? [['gain', 'Gewinn']] : []), ['value', 'Wert']];
 let cols = [];
 function listRow(c) {
   const f = fact(c), s = f.s, d = changeOf(c), g = gainOf(c), pct = c.buy ? g / c.buy * 100 : null;
   let right, sub = `${langChip(c.lang)}${f.arten[0] ? emblem(f.arten[0]) : ''}<span>${esc(s.label).replace(/^(\S+) (\S+)$/, '$1\u00a0$2')}</span>`;
   if (wide.matches) {
-    const none = '<span class="mut">–</span>', cell = { cond: `<span class="c1">${stateOf(c)}</span>`, d30: `<span>${d ? delta(d.abs, roomy.matches ? d.pct : null) : none}</span>`, gain: `<span>${g == null ? none : delta(g, roomy.matches ? pct : null)}</span>`, value: `<span class="kd-w">${priceTag(c)}${kurs(c)}${psaTag(c)}</span>` };
+    const none = '<span class="mut">–</span>', cell = { cond: `<span class="c1">${stateOf(c)}</span>`, d30: `<span>${d ? delta(d.abs, roomy.matches ? d.pct : null) : none}</span>`, gain: `<span>${g == null ? none : delta(g, roomy.matches ? pct : null)}</span>`, value: `<span class="kd-w">${priceTag(c)}${psaTag(c)}</span>` };
     right = `<span class="cols">${cols.map(([k]) => cell[k]).join('')}${picking ? check : ''}</span>`;
     if (f.n.orig) sub += `<span lang="${esc(f.n.origLang)}">${esc(f.n.orig)}</span>`;
   } else {
-    const x = sort === 'gain' ? g == null ? '' : delta(g, null) : sort === 'd30' && d ? delta(d.abs, null) : kurs(c);
+    const x = sort === 'gain' ? g == null ? '' : delta(g, null) : sort === 'd30' && d ? delta(d.abs, null) : '';
     right = picking ? `<span class="kd-r">${priceTag(c)}${check}</span>` : priceTag(c) + x + psaTag(c); if (c.grade || c.cond !== 'NM') sub += `<span>${stateOf(c)}</span>`;
   }
   const h = row(c, { right, sub }).replace('class="row"', 'class="row kd-row"');
   return picking ? button(h, c) : h;
 }
 function gridCell(c) {
-  const d = sort === 'gain' ? gainOf(c) : sort === 'd30' ? changeOf(c)?.abs : null, h = pocket(c).replace('<span class="cap">', `${band(c)}<span class="cap">`).replace('</span><span class="foot">', `<small>${esc(fact(c).s.name)}</small></span><span class="foot">`).replace(/<\/span><\/(a|div)>$/, `</span><span class="kz">${d == null ? sort === 'gain' ? '' : kurs(c) : delta(d, null)}</span>${psaTag(c)}</$1>`);
+  const d = sort === 'gain' ? gainOf(c) : sort === 'd30' ? changeOf(c)?.abs : null, h = pocket(c).replace('<span class="cap">', `${band(c)}<span class="cap">`).replace('</span><span class="foot">', `<small>${esc(fact(c).s.name)}</small></span><span class="foot">`).replace(/<\/span><\/(a|div)>$/, `${d == null ? '' : delta(d, null)}</span>${psaTag(c)}</$1>`);
   return picking ? button(h, c).replace('<span class="sleeve">', '<span class="sleeve">' + check) : h;
 }
 function headRow() {

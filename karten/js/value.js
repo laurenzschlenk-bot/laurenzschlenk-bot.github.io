@@ -303,13 +303,6 @@ export function tick(copy, settings) {
   if (cur.status !== 'manual' && between(cur.point.date, today()) > STALE_DAYS) return null;
   return { abs: r2(cur.value - old.value), pct: (cur.value / old.value - 1) * 100, value: cur.value, status: cur.status };
 }
-/** Änderung des Gesamtwerts seit der vorigen Aktualisierung. Karten ohne Vergleich gelten als unverändert. */
-export function tickTotal(copies, settings) {
-  let abs = 0, n = 0;
-  for (const c of copies) { const d = tick(c, settings); if (d && counts(d.status)) { abs += d.abs; n++; } }
-  const now = totals(copies, settings).total, then = now - abs;
-  return n && then > 0 ? { abs: r2(abs), pct: abs / then * 100, count: n } : null;
-}
 /**
  * Größte Veränderungen, stärkste zuerst: [{copy, copies, count, abs, pct, value}].
  * Gleiche Exemplare sind zusammengefasst, abs ist deren Summe, value der Wert je Exemplar.

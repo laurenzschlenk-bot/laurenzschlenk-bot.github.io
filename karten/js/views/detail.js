@@ -91,7 +91,7 @@ function paint() {
   if (!$('dt-head')) {
     chart?.destroy(); chart = null; formKey = '';
     root.innerHTML = `<div class="dt"><div class="raster dt-stage"><div class="dt-bar" id="dt-bar"></div><div class="buehne"><div id="dt-left"></div><div id="dt-pocket"></div><div id="dt-right"></div></div></div>
-      <div class="dt-side"><section class="fenster" id="dt-head"></section><section class="fenster" id="dt-ask"></section><section class="fenster" id="dt-hist"><h2>Wertverlauf</h2><div id="dt-chart"></div></section><section class="fenster" id="dt-worth" aria-labelledby="dt-worth-h"></section><section class="fenster" id="dt-market" hidden></section>
+      <div class="dt-side"><section class="fenster" id="dt-head"></section><section class="fenster" id="dt-ask"></section><section class="fenster" id="dt-hist"><h2>Wertverlauf</h2><p id="dt-tick"></p><div id="dt-chart"></div></section><section class="fenster" id="dt-worth" aria-labelledby="dt-worth-h"></section><section class="fenster" id="dt-market" hidden></section>
       <section class="fenster" aria-labelledby="dt-own-h"><h2 id="dt-own-h">Eintragen</h2><form id="dt-form" data-nodraft novalidate></form></section><section class="fenster" id="dt-album"></section><section class="fenster" id="dt-more"></section><section class="fenster" id="dt-acts" aria-label="Aktionen"></section></div></div>
       <input type="file" id="dt-file" accept="image/*" hidden>`;
     $('dt-file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(f); };
@@ -113,9 +113,8 @@ function paint() {
   // Immer dieselben Felder in derselben Reihenfolge, damit beim Blättern nichts springt
   const facts = [['Kartentyp', kindName(kindsOf(c)[0]), 1], ['Set', info.name && info.code && info.code !== info.name ? `${info.name} (${info.code})` : info.name || info.code, 1], ['Kartennummer', info.no], ['Sprache', langName(c.lang)], ['Zustand', CONDS[c.cond]], ['Grading', c.grade ? [c.grade.by, c.grade.note].filter(Boolean).join(' ') : 'Nicht gegradet'], ['Variante', [variantName(c), c.first ? '1. Edition' : ''].filter(Boolean).join(', '), 1]];
   const under = p.status === 'manual' ? `Eigener Preis vom ${date(p.date)}` : p.status === 'substitute' ? 'Schätzung, zählt nicht zum Gesamtwert' : p.status === 'none' ? esc(WHY[p.reason] || '') : p.factor === 1 && isNum(p.avg30) ? `Schnitt der letzten 30 Tage: ${esc(eur(p.avg30))}` : `Stand ${date(p.date)}`;
-  const since = value.tick(c, s), seit = since ? `${delta(since.abs, since.pct)} <span>seit ${date(value.before())}</span>` : p.status === 'none' ? '' : 'Noch kein Vergleich zur vorigen Aktualisierung';
   const other = [n.orig && `<span lang="${esc(n.origLang)}">${esc(n.orig)}</span>`, n.en && n.en !== n.orig && `<span lang="en">${esc(n.en)}</span>`].filter(Boolean).join(' · ');
-  put($('dt-head'), `${band(c, { tap: true })}<h1 style="--n:${Math.max(n.main.length, 8)}">${esc(n.main)}</h1><p class="dt-orig">${other || '&nbsp;'}</p><div class="dt-price">${priceTag(c, { size: 'l' })}${psaTag(c)}</div><p class="dt-tick">${seit || '&nbsp;'}</p>
+  put($('dt-head'), `${band(c, { tap: true })}<h1 style="--n:${Math.max(n.main.length, 8)}">${esc(n.main)}</h1><p class="dt-orig">${other || '&nbsp;'}</p><div class="dt-price">${priceTag(c, { size: 'l' })}${psaTag(c)}</div>
     <p class="dt-under">${under || '&nbsp;'}</p><p class="dt-gain">${gain ? `${delta(gain.abs, gain.pct)} <span>seit dem Kauf</span>` : isNum(c.buy) ? `Gekauft für ${esc(eur(c.buy))}` : 'Kaufpreis noch offen'}</p>
     <dl class="dt-facts">${facts.map(([k, x, w]) => `<div${w ? ' class="w"' : ''}><dt>${k}</dt><dd>${x ? esc(x) : '–'}</dd></div>`).join('')}</dl>`);
   ask(c, p, s); history(c, p, s); worth(c, p, s); seen(c); form(c); album(c, at); others(c);
@@ -191,6 +190,8 @@ function history(c, p, s) {
   const rows = p.status === 'none' ? [] : points(c, s), box = $('dt-hist'), el = $('dt-chart');
   box.hidden = !rows.length;
   if (!rows.length) { chart?.destroy(); chart = null; return; }
+  const since = value.tick(c, s);
+  put($('dt-tick'), since ? `${delta(since.abs, since.pct)} <span>seit ${date(value.before())}</span>` : 'Noch kein Vergleich zur vorigen Aktualisierung');
   const est = p.status === 'substitute', series = [{ name: est ? 'Schätzung' : 'Wert', kind: est ? 'alt' : 'value', points: rows.map((r) => [r.date, r.value]) }];
   if (isNum(c.buy)) series.push({ name: 'Kaufpreis', kind: 'cost', points: rows.map((r) => [r.date, c.buy]) });
   const sig = JSON.stringify([series, isHidden()]);
