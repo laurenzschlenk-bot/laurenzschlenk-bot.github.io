@@ -170,7 +170,8 @@ h1{font-size:40px}h2{font-size:28px}h3{font:600 17px/1.25 var(--txt)}
 .tag.fresh{animation:restick .6s steps(2)}
 @keyframes restick{0%,66%{background:var(--rot);color:var(--rot-ink)}33%,99%{background:none}}
 .delta{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
-.delta.up{color:var(--gain)}.delta.down{color:var(--loss)}
+.delta.up{color:light-dark(#0B7A34,#6FE38C)}.delta.down{color:light-dark(#C4161F,#FF8A8A)}
+.kurs{display:inline-flex;white-space:nowrap}.kurs .delta{font-size:14px;gap:4px}
 .delta svg{width:.7em;height:.7em;fill:currentColor;flex:none}
 .lang{font-weight:600;font-size:12px;line-height:1;color:var(--ink2);border:2px solid var(--ctl);padding:2px 3px;white-space:nowrap;display:inline-block;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;background:var(--well);padding:5px 8px}

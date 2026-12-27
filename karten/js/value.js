@@ -13,6 +13,7 @@ let demo = null;
 let lookup = null;
 let fixedNow = null;
 let cache = new Map();
+let earlier; // Tag der vorletzten Aktualisierung, undefined = noch nicht gesucht
 
 /**
  * @param prices Inhalt von data/prices.json (oder null)
@@ -22,12 +23,12 @@ let cache = new Map();
 export function init(prices, cardLookup) {
   real = valid(prices);
   if (cardLookup !== undefined) lookup = cardLookup;
-  cache = new Map();
+  cache = new Map(); earlier = undefined;
 }
 /** Preise des Beispielmodus einschalten; null schaltet auf die echten zurück. */
 export function setDemo(prices) {
   demo = prices ? valid(prices) : null;
-  cache = new Map();
+  cache = new Map(); earlier = undefined;
 }
 /** Nur für Tests: heutiges Datum festlegen (JJJJ-MM-TT), null = echte Uhr. */
 export function setToday(iso) { fixedNow = iso || null; }
@@ -280,6 +281,34 @@ function compare(copy, days, settings) {
   if (isDate(copy.buyDate) && copy.buyDate > old.date) return null; // damals noch nicht im Besitz
   const abs = r2(cur.value - oldValue.value);
   return { abs, pct: oldValue.value > 0 ? (cur.value / oldValue.value - 1) * 100 : null, value: cur.value, old: oldValue.value, status: cur.status };
+}
+/** Tag der Aktualisierung vor der letzten (jüngster Messtag davor) | null */
+export function before() {
+  if (earlier !== undefined) return earlier;
+  const { cards, updated: last } = demo || real;
+  earlier = null;
+  for (const card of Object.values(cards)) for (const v of Object.values(card || {})) for (const [d] of v?.p || []) if (d < last && !(d <= earlier)) earlier = d;
+  return earlier;
+}
+/**
+ * Preisänderung eines Exemplars seit der vorigen Aktualisierung: {abs, pct, value, status} | null.
+ * Verglichen wird nur bei gleicher Preisbasis; ohne früheren oder mit veraltetem Marktpreis gibt es nichts zu melden.
+ */
+export function tick(copy, settings) {
+  const day = before();
+  if (!day) return null;
+  const tr = track(copy, settings), f = factorOf(copy.cond, settings), sub = copy.k ? isSubstitute(copy) : false;
+  const cur = valueAt(copy, tr, '9999-12-31', f, sub), old = valueAt(copy, tr, day, f, sub);
+  if (!cur || !old || cur.basis !== old.basis || !(old.value > 0)) return null;
+  if (cur.status !== 'manual' && between(cur.point.date, today()) > STALE_DAYS) return null;
+  return { abs: r2(cur.value - old.value), pct: (cur.value / old.value - 1) * 100, value: cur.value, status: cur.status };
+}
+/** Änderung des Gesamtwerts seit der vorigen Aktualisierung. Karten ohne Vergleich gelten als unverändert. */
+export function tickTotal(copies, settings) {
+  let abs = 0, n = 0;
+  for (const c of copies) { const d = tick(c, settings); if (d && counts(d.status)) { abs += d.abs; n++; } }
+  const now = totals(copies, settings).total, then = now - abs;
+  return n && then > 0 ? { abs: r2(abs), pct: abs / then * 100, count: n } : null;
 }
 /**
  * Größte Veränderungen, stärkste zuerst: [{copy, copies, count, abs, pct, value}].

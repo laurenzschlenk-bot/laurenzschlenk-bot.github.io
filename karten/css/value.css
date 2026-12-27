@@ -59,10 +59,10 @@
 .dt-bar .btn{min-width:0}
 #dt-pocket{min-width:0;touch-action:pan-y}
 /* Kopf der Kartenseite: jede Zeile hat eine feste Höhe, lange Namen werden kleiner statt länger */
-#dt-head{container-type:inline-size}#dt-head>.band{--g:2px;right:22px}#dt-head>:is(h1,.dt-orig,.dt-price,.dt-under,.dt-gain){margin-right:50px}
+#dt-head{container-type:inline-size}#dt-head>.band{--g:2px;right:22px}#dt-head>:is(h1,.dt-orig,.dt-price,.dt-tick,.dt-under,.dt-gain){margin-right:50px}
 @container (max-width:300px){#dt-head>.band{--g:1.5px;right:20px}#dt-head>.dt-under{margin-right:0}}
 #dt-head h1{font-size:clamp(20px,calc((100cqw - 50px)/(var(--n)*.45)),38px);height:38px;line-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dt-orig,.dt-under,.dt-gain{height:22px;font-size:15px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.dt-orig,.dt-tick,.dt-under,.dt-gain{height:22px;font-size:15px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
 .dt-price{height:52px;display:flex;align-items:center;margin:10px 0 6px}.dt-price .tag.none{font:400 40px/.8 var(--pixel)}
 .dt-facts{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:3px solid var(--kante)}
 .dt-facts>div{padding:8px 8px 8px 0;border-bottom:2px solid var(--geist);line-height:20px;min-width:0}.dt-facts>.w{grid-column:1/-1}
@@ -147,3 +147,6 @@
 @media(min-width:861px) and (max-width:1299px){.hm-strip{grid-template-columns:repeat(8,minmax(0,1fr))}.hm-best{grid-template-columns:minmax(0,1fr) 110px}.hm-cap{display:none}.hm-z .tag{font-size:26px}.hm-z{font-size:16px}}
 .dt-price{gap:14px}.dt-price .psa{display:grid;font-size:18px;line-height:20px;padding-left:12px;border-left:3px solid var(--line)}.dt-price .psa .num{color:var(--ink);font-weight:600}
 @container (max-width:310px){.dt-price{gap:8px}.dt-price .tag{font-size:34px}.dt-price .psa{font-size:16px;padding-left:8px}.dt-price .tag .ic,.dt-price .tag svg{width:16px;height:16px}}
+
+.hm-tick .delta{font-size:18px}.hm-p{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.dt-tick .delta{font-size:17px}
+@media(min-width:861px){.hm-p{gap:0 8px}.hm-p .tag{font-size:27px}}

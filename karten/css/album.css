@@ -220,3 +220,4 @@
 .ab-auto{margin:8px 0 18px}.ab-auto .check{border-top:2px solid var(--line)}.ab-auto .check:first-child{border-top:0}.ab-auto .check>span:first-of-type{flex:1;min-width:0}
 @media(forced-colors:active){.ab-mini .f{fill:CanvasText}.ab-tick,.ab-karte{border:2px solid}[aria-checked=true] .ab-tick{color:CanvasText}.ab-karte,.ab-karte::before{clip-path:none}}
 .kd-grid .pocket>.psa{padding:0 7px;margin-top:-3px}.kd-w{display:grid;justify-items:end}
+.kd-grid .kz{display:block;height:20px;line-height:20px;padding:0 7px;margin-top:-4px}.kd-grid .kz .delta{font-size:14.5px;line-height:20px}

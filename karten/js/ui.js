@@ -259,6 +259,14 @@ export function delta(abs, p) {
   return `<span class="delta ${dir > 0 ? 'up' : dir < 0 ? 'down' : ''}">${dir ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${dir > 0 ? 'M4 1h2v2h2v2h2v3H0V5h2V3h2z' : 'M4 9h2V7h2V5h2V2H0v3h2v2h2z'}"/></svg>` : ''}${parts.filter(Boolean).join(' · ')}</span>`;
 }
 
+/** Kursanzeige neben einem Preis: Änderung in Prozent seit der vorigen Aktualisierung, leer ohne Vergleich */
+export function kurs(copy) {
+  let d = null; try { d = value.tick(copy, settings()); } catch { /* keine Daten */ }
+  if (!d) return '';
+  const text = `seit der Aktualisierung vom ${date(value.before())}`;
+  return `<span class="kurs" title="${esc(`${isHidden() ? '' : eur(d.abs, { sign: true }) + ' '}${text}`)}">${delta(null, d.pct)}<span class="sr"> ${text}</span></span>`;
+}
+
 /* ---------- Karteneintrag und Listenzeile ---------- */
 /** Reiter: links Kartennummer, rechts Sprachkürzel; ohne Karte: reiterRow(links, rechts) mit fertigem HTML */
 export const reiterRow = (left, right = '') => `<span class="reiter"><span>${left}</span>${right ? `<span>${right}</span>` : ''}</span>`;
