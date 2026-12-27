@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function hash(key) { return hashing.sha256(key).toHexString().lower(); }
+
+    // Dart-Zähler: gemeinsame Statistik
+    match /g/{key}/games/{id} {
+      function member() { return hash(key) == 'cd42f5aea7438a01aaca9dd08c47543b117bbfb8fc61592d48d538294c733fe1'; }
+      allow read: if member();
+      allow create, update: if member()
+        && id.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['j', 'd', 'u'])
+        && request.resource.data.keys().hasAll(['j', 'd', 'u'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 60000
+        && request.resource.data.d is bool
+        && request.resource.data.u == request.time;
+    }
+
+    // Gießplan und Taschenkartei: je ein persönlicher Schlüssel
+    function mine(key) { return hash(key) in ['8e47b59dd76091ab035a49f5b6df32c5eb476f906ac3669493a43742c0f5a666', 'fe7bccd962ce2c0e491c3a003f8139259f6c45aa43fe0559eb4f20e44dc440a3']; }
+    match /a/{key}/d/{id} {
+      allow read: if mine(key);
+      allow create, update: if mine(key)
+        && id.matches('^[A-Za-z0-9_~-]{1,200}$')
+        && request.resource.data.keys().hasOnly(['j', 'd', 'u'])
+        && request.resource.data.keys().hasAll(['j', 'd', 'u'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 200000
+        && request.resource.data.d is bool
+        && request.resource.data.u == request.time;
+    }
+    match /a/{key}/f/{id} {
+      allow read: if mine(key);
+      allow create, update: if mine(key)
+        && id.matches('^[A-Za-z0-9_.-]{1,80}$')
+        && request.resource.data.keys().hasOnly(['b', 't', 'd', 'u'])
+        && request.resource.data.keys().hasAll(['b', 't', 'd', 'u'])
+        && request.resource.data.b is bytes
+        && request.resource.data.t is string
+        && request.resource.data.t.size() < 60
+        && request.resource.data.d is bool
+        && request.resource.data.u == request.time;
+    }
+  }
+}

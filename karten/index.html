@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Taschenkartei</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Karten">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script src="../gemeinsam/wolke.js" data-app="karten" data-title="Taschenkartei" data-db="dart-94817"></script>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="fonts/fonts.css" id="fonts">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/value.css">
+<link rel="stylesheet" href="css/album.css">
+<link rel="stylesheet" href="css/forms.css">
+<script>
+// Läuft vor allem anderen: gemerktes Thema ohne Aufblitzen, und eine Meldung, falls die App nicht startet.
+{
+  try { const t = localStorage.getItem('ordner.theme'); if (t === 'dark' || t === 'light') { document.documentElement.dataset.hostTheme = document.documentElement.dataset.theme || ''; document.documentElement.dataset.theme = t; } } catch (e) { /* kein Speicher */ }
+  let why = '';
+  const show = () => {
+    const v = document.getElementById('view');
+    if (!v || document.documentElement.dataset.ready) return;
+    v.setAttribute('aria-busy', 'false');
+    v.innerHTML = '<div class="spread one"><section class="page"><div class="empty" role="alert"><h2>Die Taschenkartei startet gerade nicht</h2><p>Deine Karten sind davon nicht betroffen. Meist hilft es, die Seite neu zu laden.</p><div class="acts"><button type="button" class="btn primary" id="reload">Neu laden</button></div><p class="sm" id="why"></p></div></section></div>';
+    document.getElementById('why').textContent = why ? 'Technischer Hinweis: ' + why : '';
+    document.getElementById('reload').onclick = () => location.reload();
+  };
+  const soon = () => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', show) : show();
+  addEventListener('error', e => {
+    if (document.documentElement.dataset.ready) return;
+    if (e.target && e.target.tagName === 'SCRIPT') { why = why || 'Eine Programmdatei wurde nicht geladen.'; soon(); }
+    else if (e.message && !/ResizeObserver/.test(e.message)) { why = e.message; soon(); }
+  }, true);
+  addEventListener('unhandledrejection', e => { if (!document.documentElement.dataset.ready) { why = String(e.reason && e.reason.message || e.reason); soon(); } });
+  setTimeout(() => { if (!document.documentElement.dataset.ready && !why) { why = 'Zeitüberschreitung beim Start.'; soon(); } }, 45000);
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#view" id="skip">Zum Inhalt</a>
+<div class="geraet" id="geraet">
+  <div class="huelle" aria-hidden="true"><div class="linse"></div></div>
+  <div class="rand o" aria-hidden="true"></div><div class="rand u" aria-hidden="true"></div>
+  <header class="kopf"><a class="marke" href="#uebersicht">Taschenkartei</a><button type="button" class="status" id="hdr-status" data-s="loading"></button><button type="button" class="icb" id="hdr-find" aria-label="Karte suchen" aria-keyshortcuts="/"></button></header>
+  <nav class="dock" id="dock" aria-label="Hauptnavigation"></nav>
+  <div class="kreuz" id="kreuz" role="group" aria-label="Auswahl bewegen"></div>
+  <div class="knoepfe" id="knoepfe"></div>
+</div>
+<div class="app">
+  <div class="demo" id="demo" role="region" aria-label="Hinweis zum Beispiel" hidden><span>Beispielsammlung, wird nicht gespeichert</span><button type="button" id="demo-off">Beenden</button></div>
+  <main id="view" tabindex="-1" aria-busy="true">
+    <div class="view">
+      <div class="spread one"><section class="page">
+        <h1>Taschenkartei startet …</h1>
+        <p class="mut" style="margin:8px 0 20px">Karten und Preise werden geladen.</p>
+        <div class="pockets" aria-hidden="true"><div class="pocket"><span class="sleeve"><span class="skel card"></span></span></div><div class="pocket"><span class="sleeve"><span class="skel card"></span></span></div><div class="pocket"><span class="sleeve"><span class="skel card"></span></span></div></div>
+        <noscript><p>Diese App braucht JavaScript.</p></noscript>
+      </section></div>
+    </div>
+  </main>
+</div>
+<div class="sr" id="said" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
