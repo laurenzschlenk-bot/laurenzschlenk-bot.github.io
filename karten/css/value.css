@@ -148,5 +148,6 @@
 .dt-price{gap:14px}.dt-price .psa{display:grid;font-size:18px;line-height:20px;padding-left:12px;border-left:3px solid var(--line)}.dt-price .psa .num{color:var(--ink);font-weight:600}
 @container (max-width:310px){.dt-price{gap:8px}.dt-price .tag{font-size:34px}.dt-price .psa{font-size:16px;padding-left:8px}.dt-price .tag .ic,.dt-price .tag svg{width:16px;height:16px}}
 
-#hm-tick:not([hidden]),#dt-tick{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:2px 0 12px;font-size:15px;line-height:24px;color:var(--ink2)}:is(#hm-tick,#dt-tick) .delta{font-size:19px}
-#hm-tick:not([hidden]){margin:4px 0 0}
+#dt-tick{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:2px 0 12px;font-size:15px;line-height:24px;color:var(--ink2)}#dt-tick .delta{font-size:19px}
+.hm-zahl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.hm-tick{display:grid;justify-items:end;gap:2px;margin:0;color:var(--ink2)}.hm-tick .delta{font-size:16px;line-height:19px}.hm-tick .delta:first-child{font-size:19px;line-height:21px}.hm-tick small{font-size:13px;line-height:17px}
+@media(min-width:861px){.hm-tick .delta{font-size:19px;line-height:24px}.hm-tick .delta:first-child{font-size:25px;line-height:29px}.hm-tick small{font-size:15px;line-height:20px}}

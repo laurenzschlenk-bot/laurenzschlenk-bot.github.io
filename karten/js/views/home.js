@@ -44,7 +44,7 @@ const wait = () => '<section class="fenster"><h1>Gesamtwert</h1><p class="mut" r
 const down = () => `<section class="fenster"><h1 class="sr">Gesamtwert</h1>${empty({ kind: 'offline', title: 'Deine Sammlung ist gerade nicht erreichbar', text: store.state.message || 'Bitte prüfe die Verbindung.', action: { label: 'Erneut verbinden', id: 'hm-retry', icon: 'refresh' } })}</section>`;
 
 /* ---------- Gefüllte Sammlung ---------- */
-const full = () => `<div class="hm"><section class="fenster hm-worth"><h1>Gesamtwert</h1><div id="hm-total"></div><p id="hm-tick"></p><div id="hm-gain"></div><div id="hm-course"><div id="hm-ranges"></div><div id="hm-chart"></div><div id="hm-pure"></div><button type="button" id="hm-more" aria-expanded="false" aria-controls="hm-course">Zeitraum und Details</button></div></section>
+const full = () => `<div class="hm"><section class="fenster hm-worth"><h1>Gesamtwert</h1><div id="hm-total"></div><div id="hm-gain"></div><div id="hm-course"><div id="hm-ranges"></div><div id="hm-chart"></div><div id="hm-pure"></div><button type="button" id="hm-more" aria-expanded="false" aria-controls="hm-course">Zeitraum und Details</button></div></section>
   <section class="fenster" id="hm-top"></section>
   <section class="fenster" id="hm-deals" hidden></section>
   <section class="fenster" id="hm-new"></section>
@@ -60,11 +60,10 @@ function fill() {
   offers();
   const { copies, settings } = store.state, t = value.totals(copies, settings);
   const day = value.updated();
-  put($('hm-total'), `${t.counted ? tag(eur(t.total), { size: 'hero', key: 'total', sr: 'Gesamtwert' }) : '<p class="pixel hm-none">Noch offen</p>'}
+  const since = value.tickTotal(copies, settings), dir = !since || Math.abs(since.pct) < .005 ? '' : since.pct > 0 ? 'up' : 'down';
+  const side = since ? `<p class="hm-tick">${delta(null, since.pct)}${isHidden() ? '' : `<span class="delta ${dir}">${esc(eur(since.abs, { sign: true }))}</span>`}<small>seit ${value.before().split('-').reverse().slice(0, 2).join('.')}.</small></p>` : '';
+  put($('hm-total'), `${t.counted ? `<div class="hm-zahl">${tag(eur(t.total), { size: 'hero', key: 'total', sr: 'Gesamtwert' })}${side}</div>` : '<p class="pixel hm-none">Noch offen</p>'}
     <p class="line between hm-sub"><span>${plural(copies.length, 'Karte', 'Karten')}</span>${day && t.counted > t.manual ? `<span>Stand ${date(day, 'long')}</span>` : ''}</p>`);
-
-  const since = value.tickTotal(copies, settings);
-  put($('hm-tick'), since ? `${delta(since.abs, since.pct)} <span>seit ${date(value.before())}</span>` : '');
 
   const missing = copies.filter((c) => !isNum(c.buy));
   put($('hm-gain'), t.gainCount ? `<p class="hm-gain">${delta(t.gain, t.gainPct)}<span>gegenüber Kaufpreis${t.gainCount < copies.length ? ` (${t.gainCount} von ${copies.length} Karten)` : ''}</span></p>` : '');
